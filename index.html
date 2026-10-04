@@ -1,12 +1,24 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.7
-  Released:     September 16, 2026
+  Version:      6.8
+  Released:     October 4, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.8  2026-10-04
+    - Admit Type support. Caseload File Generator v3.9.19 renamed the roster
+      column "Student Type" to "Admit Type" (buckets Freshmen / New Transfer /
+      Continuing / Readmit). The Tableau Engagement Records and Tableau Student
+      Roster exports read the column by the literal name "Student Type", so a
+      3.9.19+ roster would have exported a blank Student Type column. New
+      helper admitTypeOf() reads "Admit Type", then "Admission Type", then the
+      legacy "Student Type", and both exports use it. The export column is
+      still named "Student Type" so existing multi-semester Tableau unions are
+      unaffected; the value is passed through verbatim (e.g. "Freshmen").
+      Enhanced Student Data already copied every roster column and is
+      unchanged. No categorization or metric logic touched.
   v6.7  2026-09-16
     - Records with Care Unit "Physical Therapist Assistant Program" are now
       assigned to Care Unit "Academic Departments" on load (appointments,
@@ -277,7 +289,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.7</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.8</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -857,13 +869,21 @@ tr:hover td { background: var(--paper); }
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version</b>      <span>6.7</span>
-                    <b>Released</b>     <span>September 16, 2026</span>
+                    <b>Version</b>      <span>6.8</span>
+                    <b>Released</b>     <span>October 4, 2026</span>
                     <b>Developed by</b> <span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <div class="update-history-toggle" onclick="toggleUpdateHistory()">📋 Update History ▼</div>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.8</div>
+                    <div class="version-date">October 4, 2026</div>
+                    <ul class="version-changes">
+                        <li>Admit Type support: roster files from Caseload File Generator v3.9.19+ use "Admit Type" (Freshmen / New Transfer / Continuing / Readmit). The Tableau Engagement Records and Student Roster exports now read "Admit Type", falling back to "Admission Type" or the legacy "Student Type". The export column keeps the name "Student Type" so earlier semester exports still union cleanly.</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.7</div>
@@ -3972,6 +3992,15 @@ tr:hover td { background: var(--paper); }
             'Transfer',
             'Tutoring'
         ];
+        // v6.8: Caseload File Generator v3.9.19+ names the admit column "Admit Type"
+        // (Freshmen / New Transfer / Continuing / Readmit). Older roster files use
+        // "Student Type". Export column name stays "Student Type" for Tableau
+        // union stability; the value is passed through verbatim.
+        function admitTypeOf(row) {
+            if (!row) return '';
+            return row['Admit Type'] || row['Admission Type'] || row['Student Type'] || '';
+        }
+
         // v6.7: Care Unit assignment — Physical Therapist Assistant Program records
         // are assigned to Academic Departments (Location preserved). Applied on load
         // to appointments, check-ins, and events; CARES cases are separately
@@ -4017,7 +4046,7 @@ tr:hover td { background: var(--paper); }
                 const studentAttrMap = {};
                 filteredStudentData.forEach(function(s) {
                     studentAttrMap[s['Student ID']] = {
-                        'Student Type':           s['Student Type'] || '',
+                        'Student Type':           admitTypeOf(s), // v6.8: Admit Type with legacy fallback
                         'Advising Office':         s['Advising Office'] || '',
                         'Predicted Support Level': s['Predicted Support Level'] || '',
                         'Major':                   s['MAJOR'] || '',
@@ -4170,7 +4199,7 @@ tr:hover td { background: var(--paper); }
                         'Cumulative GPA': student['Cumulative GPA'] || '',
                         'Earned Credits': student['Earned Credits'] || '',
                         'Predicted Support Level': student['Predicted Support Level'] || '',
-                        'Student Type': student['Student Type'] || '',
+                        'Student Type': admitTypeOf(student), // v6.8: Admit Type with legacy fallback
                         'Major': student['MAJOR'] || '',
                         'Student Academic Department': student['Student Academic Department'] || '',
                         'Graduation Status': student['Graduation Status'] || '',
