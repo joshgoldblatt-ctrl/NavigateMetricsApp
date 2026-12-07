@@ -1,12 +1,20 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.9
+  Version:      6.10
   Released:     December 7, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.10  2026-12-07
+    - Headings, buttons, section labels, score card titles, chart labels
+      and the diagnostic modal moved to sentence case, matching Advising
+      Metrics App 9.0 and the other mono apps (Josh, Dec 7 2026). Left as
+      they were: Navigate column and field names (filter labels, required
+      columns, "Reported Services", "Care Unit"), Care Unit names, "Any
+      Engagement", table column headers, export names after "Tableau
+      export:", and every exported CSV header and value. No logic change.
   v6.9  2026-12-07
     - UI moved to the LaGuardia Standard Design, Mono, matching Advising
       Metrics App 9.0 (no logic, ID, label, filter or export changes):
@@ -318,7 +326,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.9</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.10</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -634,13 +642,21 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.9</span>
+                    <b>Version:</b><span>6.10</span>
                     <b>Released:</b><span>December 7, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
-            <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update History</button>
+            <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.10</div>
+                    <div class="version-date">December 7, 2026</div>
+                    <ul class="version-changes">
+                        <li>Headings, buttons and labels now use sentence case, matching the other apps. Navigate column names, Care Unit names, table column headers and everything in the exported files are unchanged</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.9</div>
@@ -999,7 +1015,7 @@ tbody tr:hover td{background:var(--wash)}
 
         <!-- File Upload Section -->
         <div class="upload-section">
-            <h2 style="margin-bottom: 16px;">Upload Files</h2>
+            <h2 style="margin-bottom: 16px;">Upload files</h2>
 
             <!-- Semester Picker -->
             <div class="semester-picker">
@@ -1022,19 +1038,19 @@ tbody tr:hover td{background:var(--wash)}
             
             <!-- Dedup Threshold Picker -->
             <div class="dedup-picker">
-                <span class="dedup-picker-label">Duplicate Threshold</span>
+                <span class="dedup-picker-label">Duplicate threshold</span>
                 <input type="number" id="dedupThreshold" class="dedup-threshold-input" value="30" min="1" max="1440">
                 <span class="dedup-picker-note">minutes — same Student ID + Location within this window = duplicate (applied to Appointments &amp; Check-ins before processing)</span>
             </div>
 
             <div class="upload-grid">
                 <div class="upload-box" id="studentUploadBox">
-                    <h3>Student Report</h3>
+                    <h3>Student report</h3>
                     <input type="file" id="studentFile" class="file-input" accept=".csv">
-                    <label for="studentFile" class="file-label">Choose Student File</label>
+                    <label for="studentFile" class="file-label">Choose student file</label>
                     <div class="file-info" id="studentFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID (primary key)<br>
                         • MAJOR (or Major)<br>
                         • Earned Credits<br>
@@ -1046,12 +1062,12 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="upload-box" id="appointmentUploadBox">
-                    <h3>Appointment Report</h3>
+                    <h3>Appointment report</h3>
                     <input type="file" id="appointmentFile" class="file-input" accept=".csv">
-                    <label for="appointmentFile" class="file-label">Choose Appointment File</label>
+                    <label for="appointmentFile" class="file-label">Choose appointment file</label>
                     <div class="file-info" id="appointmentFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID<br>
                         • Student Name<br>
                         • Care Unit<br>
@@ -1065,12 +1081,12 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="upload-box optional" id="checkinUploadBox">
-                    <h3>Check-in Report <span class="optional-badge">Optional</span></h3>
+                    <h3>Check-in report <span class="optional-badge">Optional</span></h3>
                     <input type="file" id="checkinFile" class="file-input" accept=".csv">
-                    <label for="checkinFile" class="file-label">Choose Check-in File</label>
+                    <label for="checkinFile" class="file-label">Choose check-in file</label>
                     <div class="file-info" id="checkinFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID<br>
                         • Student Name<br>
                         • Care Unit<br>
@@ -1081,12 +1097,12 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="upload-box optional" id="eventsUploadBox">
-                    <h3>Events Report <span class="optional-badge">Optional</span></h3>
+                    <h3>Events report <span class="optional-badge">Optional</span></h3>
                     <input type="file" id="eventsFile" class="file-input" accept=".csv">
-                    <label for="eventsFile" class="file-label">Choose Events File</label>
+                    <label for="eventsFile" class="file-label">Choose events file</label>
                     <div class="file-info" id="eventsFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID<br>
                         • Care Unit<br>
                         • Event Start Date/Time
@@ -1094,12 +1110,12 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="upload-box optional" id="casesUploadBox">
-                    <h3>LaGuardia Cares Cases <span class="optional-badge">Optional</span></h3>
+                    <h3>LaGuardia Cares cases <span class="optional-badge">Optional</span></h3>
                     <input type="file" id="casesFile" class="file-input" accept=".csv">
-                    <label for="casesFile" class="file-label">Choose Cases File</label>
+                    <label for="casesFile" class="file-label">Choose cases file</label>
                     <div class="file-info" id="casesFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID<br>
                         • Student Name<br>
                         • Care Unit<br>
@@ -1109,18 +1125,18 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="upload-box optional" id="loginsUploadBox">
-                    <h3>Navigate Platform Logins <span class="optional-badge">Optional</span></h3>
+                    <h3>Navigate platform logins <span class="optional-badge">Optional</span></h3>
                     <input type="file" id="loginsFile" class="file-input" accept=".csv">
-                    <label for="loginsFile" class="file-label">Choose Logins File</label>
+                    <label for="loginsFile" class="file-label">Choose logins file</label>
                     <div class="file-info" id="loginsFileInfo">No file selected</div>
                     <div class="upload-cols">
-                        <strong>Required Columns:</strong><br>
+                        <strong>Required columns:</strong><br>
                         • Student ID
                     </div>
                 </div>
             </div>
 
-            <button class="process-btn" id="processBtn" disabled>Process Files</button>
+            <button class="process-btn" id="processBtn" disabled>Process files</button>
 
             <div class="progress-container" id="progressContainer">
                 <div class="progress-bar">
@@ -1135,23 +1151,23 @@ tbody tr:hover td{background:var(--wash)}
             <div class="collapsible-header" onclick="toggleSection('filtersContent', this)">
                 <span class="toggle-icon">&gt;</span>
                 <h2>Filters</h2>
-                <button class="reset-filters-btn" id="resetFiltersBtn" onclick="event.stopPropagation(); resetAllFilters();">Reset All Filters</button>
+                <button class="reset-filters-btn" id="resetFiltersBtn" onclick="event.stopPropagation(); resetAllFilters();">Reset all filters</button>
             </div>
             <div class="collapsible-content" id="filtersContent">
                 <!-- Date Range Filter -->
                 <div class="date-range-group">
-                    <span class="date-range-label">Date Range</span>
+                    <span class="date-range-label">Date range</span>
                     <label for="dateFrom">From</label>
                     <input type="date" id="dateFrom" class="date-range-input" onchange="applyFilters()">
                     <span class="date-range-sep">→</span>
                     <label for="dateTo">To</label>
                     <input type="date" id="dateTo" class="date-range-input" onchange="applyFilters()">
-                    <button class="date-clear-btn" onclick="clearDateFilter()">Clear Dates</button>
+                    <button class="date-clear-btn" onclick="clearDateFilter()">Clear dates</button>
                     <span class="date-range-note">Filters on Reported Start Date (appointments), Check In Date (check-ins), Event Start Date/Time (events)</span>
                 </div>
 
                 <div class="filter-help">
-                <strong>How Filters Work:</strong><br>
+                <strong>How filters work:</strong><br>
                 • <strong>When filters are empty:</strong> ALL records are shown<br>
                 • <strong>When you select items:</strong> ONLY selected items are shown (Include mode)<br>
                 • <strong>To exclude items:</strong> Select everything EXCEPT what you want to remove<br>
@@ -1159,12 +1175,12 @@ tbody tr:hover td{background:var(--wash)}
             </div>
             
             <div class="filter-group">
-                <h3>Student Report Filters</h3>
+                <h3>Student report filters</h3>
                 <div class="filter-grid">
                     <div class="filter-item">
                         <label class="filter-label">Major</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('majorFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('majorFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('majorFilter')">Clear</button>
                         </div>
                         <select id="majorFilter" class="filter-select" multiple></select>
@@ -1172,7 +1188,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Advising Office</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('advisingOfficeFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('advisingOfficeFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('advisingOfficeFilter')">Clear</button>
                         </div>
                         <select id="advisingOfficeFilter" class="filter-select" multiple></select>
@@ -1180,7 +1196,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Academic Department</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('academicDepartmentFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('academicDepartmentFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('academicDepartmentFilter')">Clear</button>
                         </div>
                         <select id="academicDepartmentFilter" class="filter-select" multiple></select>
@@ -1188,7 +1204,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Predicted Support Level</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('predictedSupportLevelFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('predictedSupportLevelFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('predictedSupportLevelFilter')">Clear</button>
                         </div>
                         <select id="predictedSupportLevelFilter" class="filter-select" multiple></select>
@@ -1197,12 +1213,12 @@ tbody tr:hover td{background:var(--wash)}
             </div>
 
             <div class="filter-group">
-                <h3>Appointment Report Filters</h3>
+                <h3>Appointment report filters</h3>
                 <div class="filter-grid wide">
                     <div class="filter-item">
                         <label class="filter-label">Care Unit</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('careUnitFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('careUnitFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('careUnitFilter')">Clear</button>
                         </div>
                         <select id="careUnitFilter" class="filter-select" multiple></select>
@@ -1210,7 +1226,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Location</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('locationFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('locationFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('locationFilter')">Clear</button>
                         </div>
                         <select id="locationFilter" class="filter-select" multiple></select>
@@ -1218,7 +1234,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Reported Meeting Type</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('reportedMeetingTypeFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('reportedMeetingTypeFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('reportedMeetingTypeFilter')">Clear</button>
                         </div>
                         <select id="reportedMeetingTypeFilter" class="filter-select" multiple></select>
@@ -1226,7 +1242,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Appointment Type</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('appointmentTypeFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('appointmentTypeFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('appointmentTypeFilter')">Clear</button>
                         </div>
                         <select id="appointmentTypeFilter" class="filter-select" multiple></select>
@@ -1234,7 +1250,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="filter-item">
                         <label class="filter-label">Source</label>
                         <div class="filter-controls">
-                            <button class="filter-btn" onclick="selectAll('sourceFilter')">Select All</button>
+                            <button class="filter-btn" onclick="selectAll('sourceFilter')">Select all</button>
                             <button class="filter-btn" onclick="deselectAll('sourceFilter')">Clear</button>
                         </div>
                         <select id="sourceFilter" class="filter-select" multiple></select>
@@ -1244,7 +1260,7 @@ tbody tr:hover td{background:var(--wash)}
                 <!-- Reported Services on its own line for better visibility -->
                 <div class="services-filter">
                     <label class="filter-label">
-                        Reported Services (Individual Services)
+                        Reported Services (individual services)
                         <span id="reportedServicesCount" class="filter-count"></span>
                     </label>
                     <div class="services-filter-hint">
@@ -1253,9 +1269,9 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="services-search-row">
                         <input type="text" id="reportedServicesSearch" class="services-search" placeholder="Search individual services (press Enter to select visible)"
                                onkeyup="filterReportedServices(event)">
-                        <button class="filter-btn" onclick="selectAllVisible('reportedServicesFilter')">Select Visible</button>
-                        <button class="filter-btn" onclick="selectAll('reportedServicesFilter')">Select All</button>
-                        <button class="filter-btn" onclick="deselectAll('reportedServicesFilter')">Clear All</button>
+                        <button class="filter-btn" onclick="selectAllVisible('reportedServicesFilter')">Select visible</button>
+                        <button class="filter-btn" onclick="selectAll('reportedServicesFilter')">Select all</button>
+                        <button class="filter-btn" onclick="deselectAll('reportedServicesFilter')">Clear all</button>
                         <span id="visibleServicesCount" class="note" style="margin-left: 6px;"></span>
                     </div>
                     <select id="reportedServicesFilter" class="filter-select" multiple></select>
@@ -1268,7 +1284,7 @@ tbody tr:hover td{background:var(--wash)}
         <div class="collapsible-section" id="dataDictionarySection" style="display: none;">
             <div class="collapsible-header" onclick="toggleSection('dataDictionaryContent', this)">
                 <span class="toggle-icon">&gt;</span>
-                <h2>Care Unit Categorization</h2>
+                <h2>Care Unit categorization</h2>
             </div>
             <div class="collapsible-content" id="dataDictionaryContent">
 <div class="dict-lede">
@@ -1299,7 +1315,7 @@ tbody tr:hover td{background:var(--wash)}
                     <div class="dict-card">
                         <h3>"Other" &amp; "Any Engagement"</h3>
                         <div class="dict-def">
-                            <strong>Other:</strong> <span>Any record whose Care Unit is not on the canonical list above is grouped under "Other." The "Other" card and column only appear when such records exist, and they are listed in the diagnostic modal ("Show Uncategorized Appointments") so you can spot new or misspelled Care Units.</span>
+                            <strong>Other:</strong> <span>Any record whose Care Unit is not on the canonical list above is grouped under "Other." The "Other" card and column only appear when such records exist, and they are listed in the diagnostic modal ("Show uncategorized appointments") so you can spot new or misspelled Care Units.</span>
                         </div>
                         <div class="dict-def" style="margin-bottom: 0;">
                             <strong>Any Engagement:</strong> <span>Counts every enrolled student with at least one record in any Care Unit — the top-line reach number.</span>
@@ -1308,12 +1324,12 @@ tbody tr:hover td{background:var(--wash)}
                 </div>
 
                 <div class="dict-notes">
-                    <h4>Important Notes</h4>
+                    <h4>Important notes</h4>
                     <ul>
                         <li>Categorization uses the raw <strong>Care Unit</strong> value only — Location is preserved in exports but no longer affects which category a record falls into.</li>
                         <li>Two metrics are available per Care Unit: <strong>enrolled reach</strong> (unique enrolled students with ≥1 record) and <strong>total volume</strong> (count of all records, enrolled or not, shown in the Contributions table).</li>
                         <li>The <strong>Source</strong> column is auto-generated: "Appointment", "Check-in", or "CARES Case".</li>
-                        <li><strong>Tableau Exports:</strong> The Engagement Records and Student Roster exports share Student ID + Semester. The "Assigned Category" column has been removed from the Engagement Records — use the <strong>Care Unit</strong> column directly. The Student Roster includes a <strong>Had [Care Unit] Engagement</strong> flag for each canonical Care Unit, plus Any and Other.</li>
+                        <li><strong>Tableau exports:</strong> The Engagement Records and Student Roster exports share Student ID + Semester. The "Assigned Category" column has been removed from the Engagement Records — use the <strong>Care Unit</strong> column directly. The Student Roster includes a <strong>Had [Care Unit] Engagement</strong> flag for each canonical Care Unit, plus Any and Other.</li>
                     </ul>
                 </div>
             </div>
@@ -1323,7 +1339,7 @@ tbody tr:hover td{background:var(--wash)}
         <div class="collapsible-section" id="dedupSection" style="display: none;">
             <div class="collapsible-header" onclick="toggleSection('dedupContent', this)">
                 <span class="toggle-icon">&gt;</span>
-                <h2>Duplicates Removed</h2>
+                <h2>Duplicates removed</h2>
                 <span id="dedupSectionBadge" class="section-count"></span>
             </div>
             <div class="collapsible-content" id="dedupContent">
@@ -1335,29 +1351,29 @@ tbody tr:hover td{background:var(--wash)}
         <div class="dashboard-section" id="dashboardSection">
             <!-- Export Buttons -->
             <button class="export-btn" onclick="exportEnhancedStudentData()">
-                Export Enhanced Student Data (CSV)
+                Export enhanced student data (CSV)
             </button>
             
             <button class="export-btn" onclick="exportScoreCards()">
-                Export Score Cards (CSV)
+                Export score cards (CSV)
             </button>
             
             <!-- Diagnostic Button -->
             <button class="export-btn" onclick="showUncategorizedAppointments()">
-                Show Uncategorized Appointments
+                Show uncategorized appointments
             </button>
 
             <!-- Tableau Export Buttons -->
             <button class="export-btn" onclick="exportTableauEngagement()">
-                Tableau Export: Engagement Records
+                Tableau export: Engagement Records
             </button>
             
             <button class="export-btn" onclick="exportTableauStudentRoster()">
-                Tableau Export: Student Roster
+                Tableau export: Student Roster
             </button>
             
             <button class="export-btn" onclick="exportServiceRecords()">
-                Tableau Export: Service Records
+                Tableau export: Service Records
             </button>
             
             <!-- Events Info Badge -->
@@ -1388,7 +1404,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Meeting Frequency Distribution Table -->
             <div class="table-container">
-                <h3>Meeting Frequency Distribution by Category</h3>
+                <h3>Meeting frequency distribution by category</h3>
                 <p class="section-note">
                     Number of enrolled students by meeting count within each engagement category (appointments, check-ins, and events combined).
                 </p>
@@ -1421,21 +1437,21 @@ tbody tr:hover td{background:var(--wash)}
             <!-- Charts Grid -->
             <div class="charts-grid">
                 <div class="chart-container">
-                    <h3>Reported Meeting Types</h3>
+                    <h3>Reported meeting types</h3>
                     <div class="chart-wrapper">
                         <canvas id="meetingTypeChart"></canvas>
                     </div>
                 </div>
 
                 <div class="chart-container">
-                    <h3>Appointment Types</h3>
+                    <h3>Appointment types</h3>
                     <div class="chart-wrapper">
                         <canvas id="appointmentTypeChart"></canvas>
                     </div>
                 </div>
 
                 <div class="chart-container">
-                    <h3>Student-Scheduled Appointments</h3>
+                    <h3>Student-scheduled appointments</h3>
                     <div class="chart-wrapper">
                         <canvas id="studentScheduledChart"></canvas>
                     </div>
@@ -1444,7 +1460,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Monthly Trends Chart -->
             <div class="monthly-trends-container">
-                <h3>Engagement Activity by Month</h3>
+                <h3>Engagement activity by month</h3>
                 <div class="monthly-chart-wrapper">
                     <canvas id="monthlyTrendsChart"></canvas>
                 </div>
@@ -1452,7 +1468,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Detailed Table -->
             <div class="table-container">
-                <h3>Detailed Analysis by Earned Credits</h3>
+                <h3>Detailed analysis by earned credits</h3>
                 <table id="detailedTable">
                     <thead id="detailedTableHead">
                         <tr>
@@ -1469,7 +1485,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Navigate Platform Logins Table -->
             <div class="table-container" id="loginsTableSection" style="display: none;">
-                <h3>Navigate Platform Logins by Earned Credits</h3>
+                <h3>Navigate platform logins by earned credits</h3>
                 <p class="section-note">
                     This table shows the rate at which enrolled students logged into the Navigate platform, broken down by credit bucket.
                 </p>
@@ -1489,7 +1505,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Self-Booked Appointments Table -->
             <div class="table-container">
-                <h3>Self-Booked Scheduled Appointments by Earned Credits</h3>
+                <h3>Self-booked scheduled appointments by earned credits</h3>
                 <p class="section-note">
                     This table shows how many enrolled students booked their own scheduled appointments (where Appointment Created By matches Student Name, Appointment Type = "Scheduled", excluding Check-in source).
                 </p>
@@ -1514,7 +1530,7 @@ tbody tr:hover td{background:var(--wash)}
 
             <!-- Combined Contributions Dashboard (Grouped by Category) -->
             <div class="table-container" id="contributionsSection">
-                <h3>Contributions by Category & Location</h3>
+                <h3>Contributions by category &amp; location</h3>
                 <p class="section-note">
                     This table shows how enrolled students engage across categories, broken down by location and source type (appointments, check-ins, and events).
                 </p>
@@ -1546,7 +1562,7 @@ tbody tr:hover td{background:var(--wash)}
         <div id="diagnosticModal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div class="modal-title">Uncategorized Appointments Analysis</div>
+                    <div class="modal-title">Uncategorized appointments analysis</div>
                     <span class="close-modal" onclick="closeDiagnosticModal()">&times;</span>
                 </div>
                 <div id="diagnosticContent">
@@ -1768,11 +1784,11 @@ tbody tr:hover td{background:var(--wash)}
 
             if (apptResult) {
                 var apptTotal = apptResult.clean.length + apptResult.removedCount;
-                html += summaryBox('Appointment Report', apptResult.removedCount, apptTotal, 'var(--accent)');
+                html += summaryBox('Appointment report', apptResult.removedCount, apptTotal, 'var(--accent)');
             }
             if (ciResult) {
                 var ciTotal = ciResult.clean.length + ciResult.removedCount;
-                html += summaryBox('Check-in Report', ciResult.removedCount, ciTotal, 'var(--teal)');
+                html += summaryBox('Check-in report', ciResult.removedCount, ciTotal, 'var(--teal)');
             }
             html += '</div>';
 
@@ -1798,7 +1814,7 @@ tbody tr:hover td{background:var(--wash)}
             });
 
             if (locationKeys.length > 0) {
-                html += '<h3 class="dedup-heading">Duplicates Removed by Location</h3>';
+                html += '<h3 class="dedup-heading">Duplicates removed by location</h3>';
                 html += '<div style="overflow-x:auto;"><table class="dedup-summary-table">';
                 html += '<thead><tr><th>Location</th>';
                 if (apptResult) html += '<th>Appointments Removed</th>';
@@ -1920,15 +1936,15 @@ tbody tr:hover td{background:var(--wash)}
 
             if (apptResult) {
                 var apptTotal = apptResult.clean.length + apptResult.removedCount;
-                html += summaryBox('Appointment Report<span class="sub">Within-file dedup</span>', apptResult.removedCount, apptTotal, 'var(--accent)', '');
+                html += summaryBox('Appointment report<span class="sub">Within-file dedup</span>', apptResult.removedCount, apptTotal, 'var(--accent)', '');
             }
             if (ciResult) {
                 var ciTotal = ciResult.clean.length + ciResult.removedCount;
-                html += summaryBox('Check-in Report<span class="sub">Within-file dedup</span>', ciResult.removedCount, ciTotal, 'var(--teal)', '');
+                html += summaryBox('Check-in report<span class="sub">Within-file dedup</span>', ciResult.removedCount, ciTotal, 'var(--teal)', '');
             }
             if (crossResult) {
                 var crossBase = crossResult.clean.length + crossResult.removedCount;
-                html += summaryBox('Check-in Report<span class="sub">Cross-file dedup</span>', crossResult.removedCount, crossBase, 'var(--gold-deep)', 'Check-ins matching an appointment record');
+                html += summaryBox('Check-in report<span class="sub">Cross-file dedup</span>', crossResult.removedCount, crossBase, 'var(--gold-deep)', 'Check-ins matching an appointment record');
             }
             html += '</div>';
 
@@ -1952,9 +1968,9 @@ tbody tr:hover td{background:var(--wash)}
             if (totalRemoved === 0) {
                 html += '<div class="status-ok">No duplicates detected using a ' + threshold + '-minute window.</div>';
             } else {
-                html += locationTable(apptResult,  'Appointment Within-File Duplicates by Location (≤' + threshold + ' min)', 'var(--accent)');
-                html += locationTable(ciResult,    'Check-in Within-File Duplicates by Location (≤' + threshold + ' min)',    'var(--teal)');
-                html += locationTable(crossResult, 'Cross-File Duplicates by Location (≤' + threshold + ' min — Check-in removed, Appointment kept)', 'var(--gold-deep)');
+                html += locationTable(apptResult,  'Appointment within-file duplicates by location (≤' + threshold + ' min)', 'var(--accent)');
+                html += locationTable(ciResult,    'Check-in within-file duplicates by location (≤' + threshold + ' min)',    'var(--teal)');
+                html += locationTable(crossResult, 'Cross-file duplicates by location (≤' + threshold + ' min — check-in removed, appointment kept)', 'var(--gold-deep)');
             }
 
             inner.innerHTML = html;
@@ -2939,13 +2955,13 @@ tbody tr:hover td{background:var(--wash)}
             const enrollmentCard = document.createElement('div');
             enrollmentCard.className = 'score-card';
             enrollmentCard.innerHTML = 
-                '<div class="score-card-title">% Appts with Enrolled Students</div>' +
+                '<div class="score-card-title">% appts with enrolled students</div>' +
                 '<div class="score-card-value">' + overallEnrollmentPct + '%</div>' +
                 '<div class="score-card-subtitle">' + enrolledStudentsInData.size.toLocaleString() + ' of ' + allStudentsInData.size.toLocaleString() + ' unique students</div>';
             container.appendChild(enrollmentCard);
 
             const cards = [
-                { title: 'Total Students', value: totalStudents, percentage: null },
+                { title: 'Total students', value: totalStudents, percentage: null },
                 { title: 'Any Engagement', value: studentsWithEngagement.size, percentage: totalStudents > 0 ? (studentsWithEngagement.size / totalStudents * 100).toFixed(1) : 0 }
             ];
             CANONICAL_CARE_UNITS.forEach(function(cu) {
@@ -2972,13 +2988,13 @@ tbody tr:hover td{background:var(--wash)}
             if (hasEventsData) {
                 const separatorElement = document.createElement('div');
                 separatorElement.className = 'score-card-group';
-                separatorElement.textContent = 'Event Analytics';
+                separatorElement.textContent = 'Event analytics';
                 container.appendChild(separatorElement);
 
                 const eventCard = document.createElement('div');
                 eventCard.className = 'score-card';
                 eventCard.innerHTML = 
-                    '<div class="score-card-title">Attended Events</div>' +
+                    '<div class="score-card-title">Attended events</div>' +
                     '<div class="score-card-value">' + studentsWithEvents.size.toLocaleString() + '</div>' +
                     '<div class="score-card-percentage">' + (totalStudents > 0 ? (studentsWithEvents.size / totalStudents * 100).toFixed(1) : 0) + '%</div>' +
                     '<div class="score-card-subtitle">of total students</div>';
@@ -2987,7 +3003,7 @@ tbody tr:hover td{background:var(--wash)}
                 const eventsOnlyCard = document.createElement('div');
                 eventsOnlyCard.className = 'score-card';
                 eventsOnlyCard.innerHTML = 
-                    '<div class="score-card-title">Events Only (No Appts)</div>' +
+                    '<div class="score-card-title">Events only (no appts)</div>' +
                     '<div class="score-card-value">' + studentsWithEventsOnly.size.toLocaleString() + '</div>' +
                     '<div class="score-card-percentage">' + (totalStudents > 0 ? (studentsWithEventsOnly.size / totalStudents * 100).toFixed(1) : 0) + '%</div>' +
                     '<div class="score-card-subtitle">of total students</div>';
@@ -3028,32 +3044,32 @@ tbody tr:hover td{background:var(--wash)}
 
             const meetingSeparator = document.createElement('div');
             meetingSeparator.className = 'score-card-group';
-            meetingSeparator.textContent = 'Meeting Frequency (All Enrolled Students)';
+            meetingSeparator.textContent = 'Meeting frequency (all enrolled students)';
             container.appendChild(meetingSeparator);
 
             var avgAllCard = document.createElement('div');
             avgAllCard.className = 'score-card';
-            avgAllCard.innerHTML = '<div class="score-card-title">Avg Meetings per Student</div><div class="score-card-value">' + avgAll + '</div><div class="score-card-subtitle">' + totalMeetings.toLocaleString() + ' meetings / ' + totalStudents.toLocaleString() + ' students</div>';
+            avgAllCard.innerHTML = '<div class="score-card-title">Avg meetings per student</div><div class="score-card-value">' + avgAll + '</div><div class="score-card-subtitle">' + totalMeetings.toLocaleString() + ' meetings / ' + totalStudents.toLocaleString() + ' students</div>';
             container.appendChild(avgAllCard);
 
             var medAllCard = document.createElement('div');
             medAllCard.className = 'score-card';
-            medAllCard.innerHTML = '<div class="score-card-title">Median Meetings per Student</div><div class="score-card-value">' + medianAll + '</div><div class="score-card-subtitle">across all ' + totalStudents.toLocaleString() + ' enrolled students</div>';
+            medAllCard.innerHTML = '<div class="score-card-title">Median meetings per student</div><div class="score-card-value">' + medianAll + '</div><div class="score-card-subtitle">across all ' + totalStudents.toLocaleString() + ' enrolled students</div>';
             container.appendChild(medAllCard);
 
             const engagedSeparator = document.createElement('div');
             engagedSeparator.className = 'score-card-group';
-            engagedSeparator.textContent = 'Meeting Frequency (Engaged Students Only)';
+            engagedSeparator.textContent = 'Meeting frequency (engaged students only)';
             container.appendChild(engagedSeparator);
 
             var avgEngagedCard = document.createElement('div');
             avgEngagedCard.className = 'score-card';
-            avgEngagedCard.innerHTML = '<div class="score-card-title">Avg Meetings per Engaged Student</div><div class="score-card-value">' + avgEngaged + '</div><div class="score-card-subtitle">' + totalMeetings.toLocaleString() + ' meetings / ' + engagedCounts.length.toLocaleString() + ' engaged students</div>';
+            avgEngagedCard.innerHTML = '<div class="score-card-title">Avg meetings per engaged student</div><div class="score-card-value">' + avgEngaged + '</div><div class="score-card-subtitle">' + totalMeetings.toLocaleString() + ' meetings / ' + engagedCounts.length.toLocaleString() + ' engaged students</div>';
             container.appendChild(avgEngagedCard);
 
             var medEngagedCard = document.createElement('div');
             medEngagedCard.className = 'score-card';
-            medEngagedCard.innerHTML = '<div class="score-card-title">Median Meetings per Engaged Student</div><div class="score-card-value">' + medianEngaged + '</div><div class="score-card-subtitle">across ' + engagedCounts.length.toLocaleString() + ' students with 1+ meeting</div>';
+            medEngagedCard.innerHTML = '<div class="score-card-title">Median meetings per engaged student</div><div class="score-card-value">' + medianEngaged + '</div><div class="score-card-subtitle">across ' + engagedCounts.length.toLocaleString() + ' students with 1+ meeting</div>';
             container.appendChild(medEngagedCard);
         }
 
@@ -3286,7 +3302,7 @@ tbody tr:hover td{background:var(--wash)}
                 const total = data.reduce(function(sum, val) { return sum + val; }, 0);
                 charts.meetingType = new Chart(ctx, {
                     type: 'bar',
-                    data: { labels: labels, datasets: [{ label: 'Number of Appointments', data: data, backgroundColor: cssVar('--ink'), borderColor: cssVar('--ink'), borderWidth: 0 }] },
+                    data: { labels: labels, datasets: [{ label: 'Number of appointments', data: data, backgroundColor: cssVar('--ink'), borderColor: cssVar('--ink'), borderWidth: 0 }] },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(context) { const value = context.parsed.y; const percentage = total > 0 ? (value / total * 100).toFixed(1) : 0; return context.dataset.label + ': ' + value + ' (' + percentage + '%)'; } } } }, scales: { y: { beginAtZero: true } } }
                 });
             } catch (error) { console.error('Error creating meeting type chart:', error); }
@@ -3336,7 +3352,7 @@ tbody tr:hover td{background:var(--wash)}
                 const staffPercentage = total > 0 ? (staffScheduled / total * 100).toFixed(1) : 0;
                 charts.studentScheduled = new Chart(ctx, {
                     type: 'doughnut',
-                    data: { labels: ['Student Scheduled: ' + selfScheduled + ' (' + selfPercentage + '%)', 'Staff Scheduled: ' + staffScheduled + ' (' + staffPercentage + '%)'], datasets: [{ data: [selfScheduled, staffScheduled], backgroundColor: [cssVar('--key'), cssVar('--line')], borderColor: cssVar('--paper'), borderWidth: 2 }] },
+                    data: { labels: ['Student scheduled: ' + selfScheduled + ' (' + selfPercentage + '%)', 'Staff scheduled: ' + staffScheduled + ' (' + staffPercentage + '%)'], datasets: [{ data: [selfScheduled, staffScheduled], backgroundColor: [cssVar('--key'), cssVar('--line')], borderColor: cssVar('--paper'), borderWidth: 2 }] },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: function(context) { const value = context.parsed; const percentage = total > 0 ? (value / total * 100).toFixed(1) : 0; const label = context.label.split(':')[0]; return label + ': ' + value + ' (' + percentage + '%)'; } } } } }
                 });
             } catch (error) { console.error('Error creating student scheduled chart:', error); }
@@ -3419,7 +3435,7 @@ tbody tr:hover td{background:var(--wash)}
                 charts.monthlyTrends = new Chart(ctx, {
                     type: 'line',
                     data: { labels: monthLabels, datasets: datasets },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 30, boxHeight: 0 } }, tooltip: { mode: 'index', intersect: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Number of Students' } }, x: { title: { display: true, text: 'Month' } } } }
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 30, boxHeight: 0 } }, tooltip: { mode: 'index', intersect: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Number of students' } }, x: { title: { display: true, text: 'Month' } } } }
                 });
             } catch (error) { console.error('Error creating monthly trends chart:', error); }
         }
@@ -4345,7 +4361,7 @@ tbody tr:hover td{background:var(--wash)}
                 if (hasEventsData) { content += '<hr style="margin: 10px 0; border: none; border-top: 1px solid var(--line);"><p>Total events: <strong>' + enrolledEvents.length.toLocaleString() + '</strong></p><p>Categorized events: <strong>' + (enrolledEvents.length - uncategorizedEvents.length).toLocaleString() + '</strong></p><p class="diagnostic-flag">Uncategorized events: <strong>' + uncategorizedEvents.length.toLocaleString() + '</strong></p>'; }
                 content += '</div>';
 
-                content += '<div class="diagnostic-section"><h3>Uncategorized Appointments by Care Unit</h3>';
+                content += '<div class="diagnostic-section"><h3>Uncategorized appointments by Care Unit</h3>';
                 if (Object.keys(careUnitCounts).length > 0) {
                     content += '<table class="diagnostic-table"><thead><tr><th>Care Unit</th><th>Count</th><th>% of Uncategorized</th></tr></thead><tbody>';
                     Object.keys(careUnitCounts).sort(function(a, b) { return careUnitCounts[b] - careUnitCounts[a]; }).forEach(function(cu) {
@@ -4356,7 +4372,7 @@ tbody tr:hover td{background:var(--wash)}
                 content += '</div>';
 
                 if (uncategorizedAppointments.length > 0) {
-                    content += '<div class="diagnostic-section"><h3>Uncategorized Appointments by Care Unit + Location</h3><p class="note" style="margin-bottom: 10px;">Top 20 combinations shown</p><table class="diagnostic-table"><thead><tr><th>Care Unit</th><th>Location</th><th>Count</th></tr></thead><tbody>';
+                    content += '<div class="diagnostic-section"><h3>Uncategorized appointments by Care Unit + Location</h3><p class="note" style="margin-bottom: 10px;">Top 20 combinations shown</p><table class="diagnostic-table"><thead><tr><th>Care Unit</th><th>Location</th><th>Count</th></tr></thead><tbody>';
                     Object.keys(combinationCounts).sort(function(a, b) { return combinationCounts[b] - combinationCounts[a]; }).slice(0, 20).forEach(function(combo) {
                         const parts = combo.split(' | ');
                         content += '<tr><td>' + parts[0] + '</td><td>' + parts[1] + '</td><td class="location-count">' + combinationCounts[combo].toLocaleString() + '</td></tr>';
@@ -4365,7 +4381,7 @@ tbody tr:hover td{background:var(--wash)}
                 }
 
                 if (hasEventsData) {
-                    content += '<div class="diagnostic-section"><h3>Uncategorized Events by Care Unit</h3>';
+                    content += '<div class="diagnostic-section"><h3>Uncategorized events by Care Unit</h3>';
                     if (Object.keys(eventCareUnitCounts).length > 0) {
                         content += '<table class="diagnostic-table"><thead><tr><th>Care Unit</th><th>Count</th><th>% of Uncategorized Events</th></tr></thead><tbody>';
                         Object.keys(eventCareUnitCounts).sort(function(a, b) { return eventCareUnitCounts[b] - eventCareUnitCounts[a]; }).forEach(function(cu) {
@@ -4379,11 +4395,11 @@ tbody tr:hover td{background:var(--wash)}
                 const serviceStrings = new Set();
                 appointmentData.forEach(function(row) { const value = row['Reported Services']; if (value && value.toString().trim() !== '') serviceStrings.add(value.toString().trim()); });
                 const individualServices = getUniqueValues(appointmentData, 'Reported Services');
-                content += '<div class="diagnostic-section diagnostic-box"><h3>Reported Services Parsing</h3><p>Original combinations: <strong>' + serviceStrings.size + '</strong></p><p>Individual services after parsing: <strong>' + individualServices.length + '</strong></p>';
+                content += '<div class="diagnostic-section diagnostic-box"><h3>Reported Services parsing</h3><p>Original combinations: <strong>' + serviceStrings.size + '</strong></p><p>Individual services after parsing: <strong>' + individualServices.length + '</strong></p>';
                 if (serviceStrings.size > 0) content += '<p>Reduction: <strong>' + Math.round((1 - individualServices.length / serviceStrings.size) * 100) + '%</strong></p>';
                 content += '</div>';
 
-                content += '<div class="diagnostic-section diagnostic-box"><h3>Categorization Basis</h3><p style="font-size: 13px; line-height: 1.7;">As of v6.2, records are categorized strictly by their raw <strong>Care Unit</strong> value — no location logic, combining, or renaming — with two documented assignments: CARES cases → Student Affairs, and Physical Therapist Assistant Program → Academic Departments. The canonical Care Units are: ' + CANONICAL_CARE_UNITS.join(', ') + '. Any record whose Care Unit is not on this list is grouped as <strong>Other</strong> and flagged above for review.</p></div></div>';
+                content += '<div class="diagnostic-section diagnostic-box"><h3>Categorization basis</h3><p style="font-size: 13px; line-height: 1.7;">As of v6.2, records are categorized strictly by their raw <strong>Care Unit</strong> value — no location logic, combining, or renaming — with two documented assignments: CARES cases → Student Affairs, and Physical Therapist Assistant Program → Academic Departments. The canonical Care Units are: ' + CANONICAL_CARE_UNITS.join(', ') + '. Any record whose Care Unit is not on this list is grouped as <strong>Other</strong> and flagged above for review.</p></div></div>';
 
                 document.getElementById('diagnosticContent').innerHTML = content;
                 document.getElementById('diagnosticModal').style.display = 'block';
