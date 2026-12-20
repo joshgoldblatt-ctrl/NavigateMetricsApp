@@ -1,12 +1,49 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.10
-  Released:     December 7, 2026
+  Version:      6.12
+  Released:     December 20, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.12  2026-12-20
+    - The three Tableau exports (Engagement Records, Student Roster,
+      Service Records) no longer follow the Session Enrollment filter
+      (Josh, Dec 20 2026). They always carry every student that passes the
+      other filters, with the Session Enrollment column, so the session
+      narrowing is done in Tableau; this matches how the Advising Metrics
+      App treats its picker. applyFilters() now keeps
+      studentDataAllSessions (the roster after the other student filters,
+      before the session filter) and withAllSessions() swaps it in for the
+      duration of each Tableau export. Score cards, tables, charts,
+      Enhanced Student Data and the other CSV exports still follow the
+      filter. The note under the filter says so.
+      In 6.11 the Tableau exports followed the filter.
+  v6.11  2026-12-20
+    - New "Session Enrollment" filter in Student report filters. Why: Josh
+      wants to see engagement for students enrolled only in Session I, only
+      in Session II, or in both. It reads the "Session Enrollment" column
+      that Caseload Generator 4.7 writes to the roster file (Session I only
+      / Session II only / Both sessions / Other session / Withdrawn). One picker, same options as
+      Advising Metrics App 9.1:
+        All students (default) - no session filtering
+        Session I only / Session II only / Both sessions - do not overlap
+        Any Session I  - Session I only + Both sessions
+        Any Session II - Session II only + Both sessions
+      Applied in applyFilters() with the other student filters, so score
+      cards, tables, charts and every export follow it, the same way they
+      follow Major or Advising Office. Reset all filters returns it to All
+      students. A roster file without the column hides the filter and the
+      app behaves exactly as 6.10.
+    - Tableau exports: "Session Enrollment" added as the last column of
+      Engagement Records (enrolled students only, like the other roster
+      fields), Student Roster and Service Records (enrolled students only).
+      Blank when the roster has no such column. Older exports union as
+      null. Enhanced Student Data already copies every roster column, so it
+      carries the column with no change.
+    - No calculation changed. With the filter on All students, exports
+      match 6.10 apart from the added last column.
   v6.10  2026-12-07
     - Headings, buttons, section labels, score card titles, chart labels
       and the diagnostic modal moved to sentence case, matching Advising
@@ -326,7 +363,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.10</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.12</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -507,6 +544,8 @@ header.app-header{padding:32px 0 0;margin-bottom:20px}
 .filter-btn{padding:3px 9px;font-size:12px;font-weight:500;background:none;border:1px solid var(--line);border-radius:0;cursor:pointer;font-family:var(--font-body);color:var(--muted)}
 .filter-btn:hover{border-color:var(--line-strong);color:var(--ink)}
 .filter-select{width:100%;padding:6px 8px;border:1px solid var(--line-strong);border-radius:0;font-size:13.5px;background:var(--paper);min-height:80px;font-family:var(--font-body);color:var(--ink)}
+.session-select{width:100%;padding:6px 8px;border:1px solid var(--line-strong);border-radius:0;font-size:13.5px;background:var(--paper);font-family:var(--font-body);color:var(--ink);margin-top:6px}
+.session-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
 .filter-select option:checked{background:var(--wash);color:var(--ink);font-weight:600}
 .services-filter{margin-top:20px;padding:14px;background:var(--wash);border:1px solid var(--line)}
 .services-filter .filter-label{font-size:13.5px;color:var(--ink);margin-bottom:10px}
@@ -642,13 +681,30 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.10</span>
-                    <b>Released:</b><span>December 7, 2026</span>
+                    <b>Version:</b><span>6.12</span>
+                    <b>Released:</b><span>December 20, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.12</div>
+                    <div class="version-date">December 20, 2026</div>
+                    <ul class="version-changes">
+                        <li>The three Tableau exports no longer follow the Session Enrollment filter. They always include every student that passes the other filters, with the Session Enrollment column, so you can filter by session in Tableau. Score cards, tables, charts and the other exports still follow the filter</li>
+                    </ul>
+                </div>
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.11</div>
+                    <div class="version-date">December 20, 2026</div>
+                    <ul class="version-changes">
+                        <li>New Session Enrollment filter under Student report filters: All students, Session I only, Session II only, Both sessions, Any Session I (Session I only plus Both) or Any Session II (Session II only plus Both). It needs a roster file from Caseload Generator 4.7 or later; with older files the filter is hidden. Students marked Other session (12W, 3W1, 3W2 or PCL only) or Withdrawn appear only under All students</li>
+                        <li>Tableau exports (Engagement Records, Student Roster, Service Records) have a new last column, Session Enrollment</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.10</div>
@@ -1208,6 +1264,18 @@ tbody tr:hover td{background:var(--wash)}
                             <button class="filter-btn" onclick="deselectAll('predictedSupportLevelFilter')">Clear</button>
                         </div>
                         <select id="predictedSupportLevelFilter" class="filter-select" multiple></select>
+                    </div>
+                    <div class="filter-item" id="sessionEnrollmentFilterItem" style="display:none;">
+                        <label class="filter-label" for="sessionEnrollmentFilter">Session Enrollment</label>
+                        <select id="sessionEnrollmentFilter" class="session-select" onchange="applyFilters()">
+                            <option value="all" selected>All students</option>
+                            <option value="s1only">Session I only</option>
+                            <option value="s2only">Session II only</option>
+                            <option value="both">Both sessions</option>
+                            <option value="anys1">Any Session I</option>
+                            <option value="anys2">Any Session II</option>
+                        </select>
+                        <div class="session-note">From the roster's Session Enrollment column. Any Session I is Session I only plus Both sessions; Any Session II is Session II only plus Both sessions. The Tableau exports ignore this filter and always include every session group.</div>
                     </div>
                 </div>
             </div>
@@ -2070,6 +2138,16 @@ tbody tr:hover td{background:var(--wash)}
         let casesData = [];
         let loginData = [];
         let filteredStudentData = [];
+        let studentDataAllSessions = null; // v6.12: filteredStudentData before the Session Enrollment filter
+        // v6.12: the Tableau exports ignore the Session Enrollment filter. Swap in the
+        // roster as it stands before that filter for the duration of the export.
+        function withAllSessions(fn) {
+            if (!studentDataAllSessions || studentDataAllSessions === filteredStudentData) return fn();
+            var fsd = filteredStudentData;
+            try { filteredStudentData = studentDataAllSessions; return fn(); }
+            finally { filteredStudentData = fsd; }
+        }
+
         let filteredAppointmentData = [];
         let filteredEventData = [];
         let hasCheckinData = false;
@@ -2574,7 +2652,7 @@ tbody tr:hover td{background:var(--wash)}
                 loginData = normalizedLogins;
             }
 
-            filteredStudentData = studentData.slice();
+            filteredStudentData = studentData.slice(); studentDataAllSessions = null;
             filteredAppointmentData = appointmentData.slice();
             filteredEventData = eventData.slice();
 
@@ -2585,6 +2663,34 @@ tbody tr:hover td{background:var(--wash)}
 
         // Repopulate a filter select with new options, preserving any currently
         // selected values that still exist in the new option list.
+        // v6.11: Session Enrollment filter (roster column from Caseload Generator 4.7+)
+        var SESSION_MODE_VALUES = {
+            s1only: ['Session I only'],
+            s2only: ['Session II only'],
+            both:   ['Both sessions'],
+            anys1:  ['Session I only', 'Both sessions'],
+            anys2:  ['Session II only', 'Both sessions']
+        };
+        function rosterHasSessionEnrollment() {
+            return !!(studentData && studentData.length && Object.prototype.hasOwnProperty.call(studentData[0], 'Session Enrollment'));
+        }
+        function getSessionMode() {
+            var sel = document.getElementById('sessionEnrollmentFilter');
+            var v = sel ? sel.value : 'all';
+            return (rosterHasSessionEnrollment() && SESSION_MODE_VALUES[v]) ? v : 'all';
+        }
+        function sessionEnrollmentOf(student) {
+            var v = student ? student['Session Enrollment'] : '';
+            return (v === null || v === undefined) ? '' : String(v).trim();
+        }
+        // Adds Session Enrollment as the last column of a Tableau export. Values come
+        // from the filtered roster, so non-enrolled students are blank.
+        function addSessionEnrollmentColumn(rows) {
+            var map = {};
+            filteredStudentData.forEach(function(st) { map[String(st['Student ID']).trim()] = sessionEnrollmentOf(st); });
+            rows.forEach(function(r) { r['Session Enrollment'] = map[String(r['Student ID']).trim()] || ''; });
+        }
+
         function populateFilterOptions(selectId, options) {
             var select = document.getElementById(selectId);
             // Remember currently selected values
@@ -2677,6 +2783,10 @@ tbody tr:hover td{background:var(--wash)}
         }
 
         function populateFilters() {
+            // v6.11: show the Session Enrollment filter only when the roster has the column
+            var sessItem = document.getElementById('sessionEnrollmentFilterItem');
+            if (sessItem) sessItem.style.display = rosterHasSessionEnrollment() ? '' : 'none';
+            if (!rosterHasSessionEnrollment()) document.getElementById('sessionEnrollmentFilter').value = 'all';
             // Student-side filters — always from full data, independent
             populateFilterOptions('majorFilter',                  getUniqueValues(studentData, 'MAJOR'));
             populateFilterOptions('advisingOfficeFilter',         getUniqueValues(studentData, 'Advising Office'));
@@ -2799,12 +2909,18 @@ tbody tr:hover td{background:var(--wash)}
                 reportedServicesFilter.length > 0
             );
 
-            filteredStudentData = studentData.filter(function(student) {
+            var sessionMode = getSessionMode(); // v6.11
+            // v6.12: roster after the other student filters, before the session filter.
+            // The Tableau exports use this (see withAllSessions).
+            studentDataAllSessions = studentData.filter(function(student) {
                 if (majorFilter.length > 0 && majorFilter.indexOf(student['MAJOR']) === -1) return false;
                 if (advisingOfficeFilter.length > 0 && advisingOfficeFilter.indexOf(student['Advising Office']) === -1) return false;
                 if (academicDepartmentFilter.length > 0 && academicDepartmentFilter.indexOf(student['Student Academic Department']) === -1) return false;
                 if (predictedSupportLevelFilter.length > 0 && predictedSupportLevelFilter.indexOf(student['Predicted Support Level']) === -1) return false;
                 return true;
+            });
+            filteredStudentData = sessionMode === 'all' ? studentDataAllSessions : studentDataAllSessions.filter(function(student) {
+                return SESSION_MODE_VALUES[sessionMode].indexOf(sessionEnrollmentOf(student)) !== -1;
             });
 
             filteredAppointmentData = appointmentData.filter(function(appointment) {
@@ -2850,6 +2966,7 @@ tbody tr:hover td{background:var(--wash)}
         function resetAllFilters() {
             const filterSelects = document.querySelectorAll('.filter-select');
             filterSelects.forEach(function(select) { select.selectedIndex = -1; });
+            document.getElementById('sessionEnrollmentFilter').value = 'all'; // v6.11
             document.getElementById('dateFrom').value = '';
             document.getElementById('dateTo').value   = '';
             applyFilters();
@@ -3819,7 +3936,8 @@ tbody tr:hover td{background:var(--wash)}
         }
 
         // ─── Tableau Export: Engagement Records ──────────────────────────────────
-        function exportTableauEngagement() {
+        function exportTableauEngagement() { return withAllSessions(exportTableauEngagementCore); } // v6.12
+        function exportTableauEngagementCore() {
             try {
                 const semesterLabel = getSemesterCode();
                 const enrolledStudentIds = new Set();
@@ -3925,6 +4043,7 @@ tbody tr:hover td{background:var(--wash)}
                     });
                 }
 
+                addSessionEnrollmentColumn(rows); // v6.11: last column
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -3943,7 +4062,8 @@ tbody tr:hover td{background:var(--wash)}
         window.exportTableauEngagement = exportTableauEngagement;
 
         // ─── Tableau Export: Student Roster ──────────────────────────────────────
-        function exportTableauStudentRoster() {
+        function exportTableauStudentRoster() { return withAllSessions(exportTableauStudentRosterCore); } // v6.12
+        function exportTableauStudentRosterCore() {
             try {
                 const semesterLabel = getSemesterCode();
                 const enrolledStudentIds = new Set();
@@ -3996,6 +4116,7 @@ tbody tr:hover td{background:var(--wash)}
                     return row;
                 });
 
+                addSessionEnrollmentColumn(rows); // v6.11: last column
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -4023,7 +4144,8 @@ tbody tr:hover td{background:var(--wash)}
                 .filter(function(p) { return p.length > 0; });
         }
 
-        function exportServiceRecords() {
+        function exportServiceRecords() { return withAllSessions(exportServiceRecordsCore); } // v6.12
+        function exportServiceRecordsCore() {
             try {
                 const semesterLabel = getSemesterCode();
                 const enrolledStudentIds = new Set();
@@ -4079,6 +4201,7 @@ tbody tr:hover td{background:var(--wash)}
                     });
                 }
 
+                addSessionEnrollmentColumn(rows); // v6.11: last column
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
