@@ -1,12 +1,33 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.12
+  Version:      6.13
   Released:     December 20, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.13  2026-12-20
+    - New "Appointment Period" column, the last column of the Tableau
+      Engagement Records and Service Records exports (after Session
+      Enrollment). Why: Josh wants the Tableau workbooks to show rates as
+      of the end of Session I, and that date moves from year to year, so
+      it is coded into the files. Values: "Session I" for a record whose
+      Engagement Date is on or before the Session I end date (the end date
+      itself counts as Session I), "After Session I" for a later record,
+      blank when no end date is set or the record's date can't be read.
+      Applies to every record type (appointments, check-ins, events, CARES
+      cases). Student Roster has no dates and is unchanged.
+      (addAppointmentPeriodColumn())
+    - New "Session I end date" box under the semester picker. It pre-fills
+      with the same dates the Advising Metrics App's calendar uses
+      (SESSION1_END_DEFAULTS: FA25 12/19/2025, SP26 6/16/2026, FA26
+      12/20/2026) and is blank for other semesters. A date Josh enters is
+      remembered in the browser separately for each semester (localStorage
+      key engagementMetrics.sessionIEnd.<SEM>); "Use default date" clears
+      it. The box is optional and does not block Process files.
+    - On-screen numbers and every other export are unchanged: the column
+      only labels records and removes nothing. Older exports union as null.
   v6.12  2026-12-20
     - The three Tableau exports (Engagement Records, Student Roster,
       Service Records) no longer follow the Session Enrollment filter
@@ -363,7 +384,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.12</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.13</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -681,13 +702,22 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.12</span>
+                    <b>Version:</b><span>6.13</span>
                     <b>Released:</b><span>December 20, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.13</div>
+                    <div class="version-date">December 20, 2026</div>
+                    <ul class="version-changes">
+                        <li>New Session I end date box under the semester picker. It starts from the same dates the Advising Metrics App uses (12/20/2026 for FA26); if you change it, the app remembers your date for that semester</li>
+                        <li>Tableau Engagement Records and Service Records have a new last column, Appointment Period: Session I for a record on or before the Session I end date, After Session I for a later one. In Tableau, keep Session I to see reach as of the end of Session I. Nothing on screen changes</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.12</div>
@@ -1092,6 +1122,14 @@ tbody tr:hover td{background:var(--wash)}
                 <span id="semesterPreview" class="semester-preview">Select a term and year</span>
             </div>
             
+            <!-- Session I end date (v6.13) -->
+            <div class="dedup-picker">
+                <label class="dedup-picker-label" for="sessionIEndDate">Session I end date</label>
+                <input type="date" id="sessionIEndDate" class="dedup-threshold-input" style="width:auto;min-width:150px;" onchange="onSessionIEndChange()">
+                <button type="button" id="sessionIEndReset" class="filter-btn" onclick="resetSessionIEnd()" style="display:none;">Use default date</button>
+                <span class="dedup-picker-note" id="sessionIEndNote">Optional. Records on or before this date are labelled Session I in the Tableau Engagement Records and Service Records exports; later ones are labelled After Session I.</span>
+            </div>
+
             <!-- Dedup Threshold Picker -->
             <div class="dedup-picker">
                 <span class="dedup-picker-label">Duplicate threshold</span>
@@ -1677,7 +1715,65 @@ tbody tr:hover td{background:var(--wash)}
             return term + year.slice(-2);
         }
 
+        // v6.13: Session I end date for the "Appointment Period" export column.
+        // Defaults match the Advising Metrics App's advising calendar (last day of
+        // "Early / before Session I"); an entered date is remembered per semester.
+        var SESSION1_END_DEFAULTS = { 'FA25': '2025-12-19', 'SP26': '2026-06-16', 'FA26': '2026-12-20' };
+        var SESSION1_END_KEY = 'engagementMetrics.sessionIEnd.';
+        function savedSessionIEnd(sem) {
+            try { var v = window.localStorage.getItem(SESSION1_END_KEY + sem); return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; }
+            catch (e) { return ''; }
+        }
+        function updateSessionIEndInput() {
+            var input = document.getElementById('sessionIEndDate');
+            if (!input) return;
+            var sem = getSemesterCode();
+            var saved = sem ? savedSessionIEnd(sem) : '', def = sem ? (SESSION1_END_DEFAULTS[sem] || '') : '';
+            input.value = saved || def || '';
+            var note = document.getElementById('sessionIEndNote'), reset = document.getElementById('sessionIEndReset');
+            var lead;
+            if (!sem) lead = 'Pick a semester first.';
+            else if (saved && saved !== def) lead = 'Using your saved date for ' + sem + '.';
+            else if (def) lead = 'Default date for ' + sem + '; change it if Session I ended on a different day and the app will remember it.';
+            else lead = 'No default date for ' + sem + '. Enter the last day of Session I, or leave it blank to export Appointment Period blank.';
+            if (note) note.textContent = lead + ' Records on or before this date are labelled Session I in the Tableau Engagement Records and Service Records exports; later ones are labelled After Session I.';
+            if (reset) reset.style.display = (saved && saved !== def) ? '' : 'none';
+        }
+        function onSessionIEndChange() {
+            var input = document.getElementById('sessionIEndDate');
+            var sem = getSemesterCode(), v = input.value, def = sem ? (SESSION1_END_DEFAULTS[sem] || '') : '';
+            if (sem) {
+                try {
+                    if (v && v !== def) window.localStorage.setItem(SESSION1_END_KEY + sem, v);
+                    else window.localStorage.removeItem(SESSION1_END_KEY + sem);
+                } catch (e) { /* storage unavailable: the date still applies to this run */ }
+            }
+            if (v || !def) { updateSessionIEndInput(); input.value = v; }
+            else {
+                // cleared while a default exists: export blank for this run only
+                document.getElementById('sessionIEndNote').textContent = 'No date set, so Appointment Period will export blank.';
+                document.getElementById('sessionIEndReset').style.display = '';
+            }
+        }
+        function resetSessionIEnd() {
+            try { window.localStorage.removeItem(SESSION1_END_KEY + getSemesterCode()); } catch (e) {}
+            updateSessionIEndInput();
+        }
+        window.onSessionIEndChange = onSessionIEndChange;
+        window.resetSessionIEnd = resetSessionIEnd;
+        // Adds Appointment Period as the last column of a Tableau export, from each
+        // row's Engagement Date. The end date itself counts as Session I.
+        function addAppointmentPeriodColumn(rows) {
+            var input = document.getElementById('sessionIEndDate');
+            var end = input && input.value ? parseDateForFilter(input.value) : null;
+            rows.forEach(function(r) {
+                var d = end ? parseDateForFilter(r['Engagement Date']) : null;
+                r['Appointment Period'] = d ? (d <= end ? 'Session I' : 'After Session I') : '';
+            });
+        }
+
         function onSemesterChange() {
+            updateSessionIEndInput(); // v6.13
             var label = getSemesterLabel();
             var preview = document.getElementById('semesterPreview');
             var termSelect = document.getElementById('semesterTerm');
@@ -4044,6 +4140,7 @@ tbody tr:hover td{background:var(--wash)}
                 }
 
                 addSessionEnrollmentColumn(rows); // v6.11: last column
+                addAppointmentPeriodColumn(rows); // v6.13: last column
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -4202,6 +4299,7 @@ tbody tr:hover td{background:var(--wash)}
                 }
 
                 addSessionEnrollmentColumn(rows); // v6.11: last column
+                addAppointmentPeriodColumn(rows); // v6.13: last column
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
