@@ -1,12 +1,33 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.14
-  Released:     December 22, 2026
+  Version:      6.15
+  Released:     December 23, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.15  2026-12-23
+    - Roster students marked "Left Out of Rates" = Yes no longer go into
+      the three Tableau exports. Why: Josh checked a sample and they had
+      fully dropped, so he asked why they should be in the Tableau files
+      behind a filter at all (Dec 23, 2026). They stay in the caseload
+      file, and the locked Checkpoints copies hold the earlier snapshots.
+      No Tableau filter is needed.
+    - How: processAndAnalyzeData() now removes those rows from the roster
+      as soon as it is loaded (leftOutCount keeps the number for the note),
+      so the app treats them like any student who is not on the roster.
+      Their appointments and other records are handled as non-roster
+      records, exactly as in 6.13. The 6.14 filtering in applyFilters() is
+      gone.
+    - The "Left Out of Rates" column is no longer written to the Tableau
+      exports, since every exported student would be "No". The exports end
+      with five columns: On IR List: Session I Census, On IR List: End of
+      Session I, On IR List: Session II Census, On IR List: End of
+      Semester, IR List History (IR_HISTORY_EXPORT_COLUMNS).
+    - On-screen numbers are unchanged from 6.14. With a roster from
+      generator 4.8 the Tableau exports match 6.13 row for row, plus the
+      five columns.
   v6.14  2026-12-22
     - IR list history. Why: the official IR list changes during the
       semester, and Caseload Generator 4.8 now records who was on it at each
@@ -409,7 +430,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.14</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.15</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -727,8 +748,8 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.14</span>
-                    <b>Released:</b><span>December 22, 2026</span>
+                    <b>Version:</b><span>6.15</span>
+                    <b>Released:</b><span>December 23, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
@@ -736,11 +757,20 @@ tbody tr:hover td{background:var(--wash)}
             <div class="update-history-panel" id="updateHistoryPanel">
 
                 <div class="version-entry">
+                    <div class="version-header">Version 6.15</div>
+                    <div class="version-date">December 23, 2026</div>
+                    <ul class="version-changes">
+                        <li>Roster students marked Left Out of Rates = Yes are no longer written to the three Tableau exports, so the exports and the on-screen numbers cover the same students and Tableau needs no filter. The students remain in the caseload file</li>
+                        <li>The Tableau exports no longer carry the Left Out of Rates column. They now end with the four On IR List columns and IR List History</li>
+                    </ul>
+                </div>
+
+                <div class="version-entry">
                     <div class="version-header">Version 6.14</div>
                     <div class="version-date">December 22, 2026</div>
                     <ul class="version-changes">
-                        <li>IR list history: rosters from Caseload Generator 4.8 or later record who was on the official IR list at each checkpoint (Session I Census, End of Session I, Session II Census, End of Semester). The three Tableau exports now end with those four Yes/No columns, IR List History and Left Out of Rates</li>
-                        <li>Students who left the IR list and are no longer in Navigate stay in the roster with Left Out of Rates = Yes. The app leaves them out of every on-screen number and the other exports. The Tableau exports still include them, so exclude Yes in Tableau to match the app. Rosters without the column work as before</li>
+                        <li>IR list history: rosters from Caseload Generator 4.8 or later record who was on the official IR list at each checkpoint (Session I Census, End of Session I, Session II Census, End of Semester). The three Tableau exports now end with those four Yes/No columns and IR List History (6.14 also wrote Left Out of Rates)</li>
+                        <li>Students who left the IR list and are no longer in Navigate stay in the roster with Left Out of Rates = Yes. The app leaves them out of every on-screen number and the other exports. (In 6.14 the Tableau exports still included them; 6.15 leaves them out there too.) Rosters without the column work as before</li>
                     </ul>
                 </div>
 
@@ -2272,14 +2302,14 @@ tbody tr:hover td{background:var(--wash)}
         let studentDataAllSessions = null; // v6.12: filteredStudentData before the Session Enrollment filter
         // v6.12: the Tableau exports ignore the Session Enrollment filter. Swap in the
         // roster as it stands before that filter for the duration of the export.
-        // v6.14: IR list history columns from Caseload Generator 4.8+. Roster students
-        // marked Left Out of Rates = Yes are dropped from the on-screen analysis and the
-        // non-Tableau exports; the Tableau exports keep them, with these columns.
+        // v6.14: IR list history columns from Caseload Generator 4.8+, added to the Tableau
+        // exports. v6.15: roster students marked Left Out of Rates = Yes are removed from
+        // the roster when it is loaded, so they are in no count and no export.
         var IR_HISTORY_EXPORT_COLUMNS = [
             'On IR List: Session I Census', 'On IR List: End of Session I',
             'On IR List: Session II Census', 'On IR List: End of Semester',
-            'IR List History', 'Left Out of Rates'
-        ];
+            'IR List History'
+        ]; // v6.15: 'Left Out of Rates' is no longer exported; left-out students are not in the exports
         var leftOutCount = 0;
         function isLeftOutOfRates(student) {
             var v = student ? student['Left Out of Rates'] : '';
@@ -2304,7 +2334,7 @@ tbody tr:hover td{background:var(--wash)}
             if (leftOutCount > 0) {
                 el.textContent = leftOutCount.toLocaleString() + (leftOutCount === 1 ? ' roster student is' : ' roster students are') +
                     ' marked Left Out of Rates (no longer on the IR list or in Navigate) and ' + (leftOutCount === 1 ? 'is' : 'are') +
-                    ' not counted on screen. The Tableau exports still include them, with the Left Out of Rates column.';
+                    ' not counted on screen or in the Tableau exports.';
                 el.style.display = '';
             } else {
                 el.textContent = '';
@@ -2822,15 +2852,12 @@ tbody tr:hover td{background:var(--wash)}
                 loginData = normalizedLogins;
             }
 
-            filteredStudentData = studentData.slice(); studentDataAllSessions = null;
-            // v6.14: leave out students marked Left Out of Rates from the start; the
-            // Tableau exports get the full roster back through withAllSessions().
+            // v6.15: students marked Left Out of Rates leave the roster here, before anything
+            // is counted or exported. With none, the roster is untouched (same as 6.13).
             leftOutCount = studentData.filter(isLeftOutOfRates).length;
-            if (leftOutCount > 0) {
-                studentDataAllSessions = filteredStudentData;
-                filteredStudentData = studentData.filter(function(student) { return !isLeftOutOfRates(student); });
-            }
+            if (leftOutCount > 0) studentData = studentData.filter(function(student) { return !isLeftOutOfRates(student); });
             updateLeftOutNote();
+            filteredStudentData = studentData.slice(); studentDataAllSessions = null;
             filteredAppointmentData = appointmentData.slice();
             filteredEventData = eventData.slice();
 
@@ -3097,13 +3124,8 @@ tbody tr:hover td{background:var(--wash)}
                 if (predictedSupportLevelFilter.length > 0 && predictedSupportLevelFilter.indexOf(student['Predicted Support Level']) === -1) return false;
                 return true;
             });
-            // v6.14: leave out students marked Left Out of Rates. With none, the same
-            // array is reused, so behavior matches 6.13.
-            var countedStudents = studentDataAllSessions.filter(function(student) { return !isLeftOutOfRates(student); });
-            leftOutCount = studentDataAllSessions.length - countedStudents.length;
-            if (leftOutCount === 0) countedStudents = studentDataAllSessions;
-            updateLeftOutNote();
-            filteredStudentData = sessionMode === 'all' ? countedStudents : countedStudents.filter(function(student) {
+            // v6.15: left-out students were already removed from the roster in processAndAnalyzeData()
+            filteredStudentData = sessionMode === 'all' ? studentDataAllSessions : studentDataAllSessions.filter(function(student) {
                 return SESSION_MODE_VALUES[sessionMode].indexOf(sessionEnrollmentOf(student)) !== -1;
             });
 
@@ -4229,7 +4251,7 @@ tbody tr:hover td{background:var(--wash)}
 
                 addSessionEnrollmentColumn(rows); // v6.11
                 addAppointmentPeriodColumn(rows); // v6.13
-                addIrHistoryColumns(rows); // v6.14: last six columns
+                addIrHistoryColumns(rows); // v6.14/6.15: last five columns
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -4303,7 +4325,7 @@ tbody tr:hover td{background:var(--wash)}
                 });
 
                 addSessionEnrollmentColumn(rows); // v6.11
-                addIrHistoryColumns(rows); // v6.14: last six columns
+                addIrHistoryColumns(rows); // v6.14/6.15: last five columns
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -4390,7 +4412,7 @@ tbody tr:hover td{background:var(--wash)}
 
                 addSessionEnrollmentColumn(rows); // v6.11
                 addAppointmentPeriodColumn(rows); // v6.13
-                addIrHistoryColumns(rows); // v6.14: last six columns
+                addIrHistoryColumns(rows); // v6.14/6.15: last five columns
                 const csv = Papa.unparse(rows);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
