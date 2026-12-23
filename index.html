@@ -1,12 +1,19 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.15
+  Version:      6.16
   Released:     December 23, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.16  2026-12-23
+    - Session I end date default added for Spring 2027: 6/16/2027
+      (SESSION1_END_DEFAULTS 'SP27'), from Josh's calendar of Dec 23, 2026
+      (Wed Jun 16 end of Session I). Why: without it the date box started
+      blank for SP27 and Appointment Period exported blank unless Josh typed
+      the date. Matches the Advising Metrics App 9.5 calendar.
+    - No other change. Output for every other semester matches 6.15.
   v6.15  2026-12-23
     - Roster students marked "Left Out of Rates" = Yes no longer go into
       the three Tableau exports. Why: Josh checked a sample and they had
@@ -430,7 +437,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.15</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.16</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -748,13 +755,21 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.15</span>
+                    <b>Version:</b><span>6.16</span>
                     <b>Released:</b><span>December 23, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.16</div>
+                    <div class="version-date">December 23, 2026</div>
+                    <ul class="version-changes">
+                        <li>The Session I end date box now starts at 6/16/2027 for Spring 2027, the same date the Advising Metrics App uses. Nothing changes for other semesters</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.15</div>
@@ -1783,7 +1798,7 @@ tbody tr:hover td{background:var(--wash)}
         // v6.13: Session I end date for the "Appointment Period" export column.
         // Defaults match the Advising Metrics App's advising calendar (last day of
         // "Early / before Session I"); an entered date is remembered per semester.
-        var SESSION1_END_DEFAULTS = { 'FA25': '2025-12-19', 'SP26': '2026-06-16', 'FA26': '2026-12-20' };
+        var SESSION1_END_DEFAULTS = { 'FA25': '2025-12-19', 'SP26': '2026-06-16', 'FA26': '2026-12-20', 'SP27': '2027-06-16' }; // v6.16: SP27
         var SESSION1_END_KEY = 'engagementMetrics.sessionIEnd.';
         function savedSessionIEnd(sem) {
             try { var v = window.localStorage.getItem(SESSION1_END_KEY + sem); return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; }
