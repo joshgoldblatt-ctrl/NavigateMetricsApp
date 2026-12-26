@@ -1,12 +1,23 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.17
+  Version:      6.18
   Released:     December 26, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.18  2026-12-26
+    - Records with Location "Campus Life" are now written as Location
+      "Student Life" on load (appointments, check-ins, events; Care Unit
+      unchanged), in normalizeLocation(). Why: the office was renamed
+      (Josh, Dec 26, 2026), and FA26 events already carry "Student Life",
+      so a file that still says "Campus Life" (FA24, SP25 and FA25 reports)
+      would show the same office as two locations. The rename happens
+      before duplicate detection, so the two spellings are treated as one
+      location there too.
+    - No other change. A file with no "Campus Life" location exports as
+      in 6.17.
   v6.17  2026-12-26
     - Records with Care Unit "Vice President of Student Affairs" are now
       assigned to "Student Affairs" on load (appointments, check-ins,
@@ -464,7 +475,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.17</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.18</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -782,13 +793,21 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.17</span>
+                    <b>Version:</b><span>6.18</span>
                     <b>Released:</b><span>December 26, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.18</div>
+                    <div class="version-date">December 26, 2026</div>
+                    <ul class="version-changes">
+                        <li>Records with Location "Campus Life" are now written as "Student Life" on load, the office's new name. The Care Unit is unchanged</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.17</div>
@@ -1513,7 +1532,7 @@ tbody tr:hover td{background:var(--wash)}
             <div class="collapsible-content" id="dataDictionaryContent">
 <div class="dict-lede">
                     <p style="max-width: none;">
-                        <strong>How engagement is categorized:</strong> Each record is assigned to a category equal to its raw <strong>Care Unit</strong> value, exactly as it appears in the uploaded Navigate files. There is no location-based logic, no combining of Care Units, and no renaming, with three documented assignments: CARES case records are assigned Care Unit "Student Affairs" (Location "LaGuardia Cares"), records with Care Unit "Physical Therapist Assistant Program" are assigned to "Academic Departments" (Location preserved), and records with Care Unit "Vice President of Student Affairs" are assigned to "Student Affairs" (Location preserved). Records with Care Unit "Completion Cohort" are left out entirely. A student counts toward a Care Unit if they have at least one appointment, check-in, event, or CARES case in that Care Unit. <strong>"Any Engagement"</strong> counts a student who has at least one record in any Care Unit.
+                        <strong>How engagement is categorized:</strong> Each record is assigned to a category equal to its raw <strong>Care Unit</strong> value, exactly as it appears in the uploaded Navigate files. There is no location-based logic, no combining of Care Units, and no renaming, with three documented assignments: CARES case records are assigned Care Unit "Student Affairs" (Location "LaGuardia Cares"), records with Care Unit "Physical Therapist Assistant Program" are assigned to "Academic Departments" (Location preserved), and records with Care Unit "Vice President of Student Affairs" are assigned to "Student Affairs" (Location preserved). Records with Care Unit "Completion Cohort" are left out entirely. Location "Campus Life" is written as "Student Life", the office's new name. A student counts toward a Care Unit if they have at least one appointment, check-in, event, or CARES case in that Care Unit. <strong>"Any Engagement"</strong> counts a student who has at least one record in any Care Unit.
                     </p>
                 </div>
 
@@ -2542,7 +2561,7 @@ tbody tr:hover td{background:var(--wash)}
                 appointmentData = await parseCSVFile(appointmentFile, function(progress) {
                     updateProgress(30 + progress * 20, `Processing appointment data: ${Math.round(progress * 100)}%`);
                 });
-                appointmentData.forEach(function(row) { row['Source'] = 'Appointment'; row['Care Unit'] = normalizeCareUnit(row['Care Unit']); });
+                appointmentData.forEach(function(row) { row['Source'] = 'Appointment'; row['Care Unit'] = normalizeCareUnit(row['Care Unit']); row['Location'] = normalizeLocation(row['Location']); });
                 appointmentData = removeExcludedCareUnits(appointmentData, 'appointment'); // v6.17
                 console.log(`Loaded ${appointmentData.length} appointment records`);
 
@@ -2571,7 +2590,7 @@ tbody tr:hover td{background:var(--wash)}
                             'Student ID': row['Student ID'] || '',
                             'Student Name': row['Student Name'] || '',
                             'Care Unit': normalizeCareUnit(row['Care Unit'] || ''),
-                            'Location': row['Location'] || '',
+                            'Location': normalizeLocation(row['Location'] || ''),
                             'Reported Services': row['Student Services'] || '',
                             'Reported Course Name': row['Course Name'] || '',
                             'Reported Course Number': row['Course Number'] || '',
@@ -2627,7 +2646,7 @@ tbody tr:hover td{background:var(--wash)}
                         updateProgress(55 + progress * 5, `Processing events data: ${Math.round(progress * 100)}%`);
                     });
                     hasEventsData = true;
-                    eventData.forEach(function(row) { row['Care Unit'] = normalizeCareUnit(row['Care Unit']); });
+                    eventData.forEach(function(row) { row['Care Unit'] = normalizeCareUnit(row['Care Unit']); if (row['Location'] !== undefined) row['Location'] = normalizeLocation(row['Location']); });
                     eventData = removeExcludedCareUnits(eventData, 'event'); // v6.17
                     console.log(`Loaded ${eventData.length} event records`);
                 } else {
@@ -4170,6 +4189,14 @@ tbody tr:hover td{background:var(--wash)}
             var cu = (careUnit || '').trim();
             if (cu === 'Vice President of Student Affairs') return 'Student Affairs'; // v6.17
             return cu === 'Physical Therapist Assistant Program' ? 'Academic Departments' : cu;
+        }
+
+        // v6.18: the Campus Life office is now Student Life (Josh, Dec 26, 2026).
+        // Applied on load to appointments, check-ins and events; other values pass
+        // through untouched.
+        function normalizeLocation(location) {
+            if (location === undefined || location === null) return location;
+            return location.toString().trim() === 'Campus Life' ? 'Student Life' : location;
         }
 
         // v6.17: Care Units left out entirely (Josh, Dec 26, 2026). Their records are
