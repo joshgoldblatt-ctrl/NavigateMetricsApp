@@ -1,12 +1,39 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.16
-  Released:     December 23, 2026
+  Version:      6.17
+  Released:     December 26, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.17  2026-12-26
+    - Records with Care Unit "Vice President of Student Affairs" are now
+      assigned to "Student Affairs" on load (appointments, check-ins,
+      events; Location preserved), in normalizeCareUnit() beside the v6.7
+      Physical Therapist Assistant Program rule. Why: the Care Unit is not
+      on the canonical list, so its FA26 check-ins (24) counted under
+      "Other"; Josh asked for them under Student Affairs (Dec 26, 2026).
+    - Records with Care Unit "Completion Cohort" are removed on load
+      (appointments, check-ins, events; EXCLUDED_CARE_UNITS,
+      isExcludedCareUnit()), before duplicate detection, so they are in
+      no count, table, chart or export, not even under "Other". Why: it
+      is an internal tracking Care Unit, not a student service; Josh:
+      "Remove completion cohort entirely" (Dec 26, 2026). FA26 had 361
+      such appointments. The count removed is written to the console.
+    - Event rows now get an Appointment Period. Event Start Date/Time
+      reads "09/02/2026, 2:00 PM ET"; parseDateForFilter() kept the comma
+      after the date and could not read it, so every event exported a
+      blank Appointment Period. The comma is now dropped.
+      BUG (present since 6.13 for Appointment Period, and since the date
+      range filter was added in 5.x): the same parser feeds the date
+      range filter, which therefore never excluded an event. Events now
+      follow the From/To dates like the other record types.
+    - Engagement Activity by Month: the year read from an event date kept
+      the same comma ("2026,"), putting events under a separate month
+      key. The comma is dropped there too.
+    - No other change. Appointment, check-in and CARES rows export as in
+      6.16 apart from the Care Unit assignment above.
   v6.16  2026-12-23
     - Session I end date default added for Spring 2027: 6/16/2027
       (SESSION1_END_DEFAULTS 'SP27'), from Josh's calendar of Dec 23, 2026
@@ -437,7 +464,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.16</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.17</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -755,13 +782,24 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.16</span>
-                    <b>Released:</b><span>December 23, 2026</span>
+                    <b>Version:</b><span>6.17</span>
+                    <b>Released:</b><span>December 26, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.17</div>
+                    <div class="version-date">December 26, 2026</div>
+                    <ul class="version-changes">
+                        <li>Records with Care Unit "Vice President of Student Affairs" are now assigned to "Student Affairs" on load (Location preserved), so they no longer count under "Other"</li>
+                        <li>Records with Care Unit "Completion Cohort" are removed on load and are not counted anywhere, including "Other"</li>
+                        <li>Event rows now get an Appointment Period in the Tableau exports. The app could not read the event date because of the comma before the time</li>
+                        <li>Fixed: the date range filter and the Engagement Activity by Month chart now read event dates correctly. Before, the date range filter never excluded an event</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.16</div>
@@ -1475,7 +1513,7 @@ tbody tr:hover td{background:var(--wash)}
             <div class="collapsible-content" id="dataDictionaryContent">
 <div class="dict-lede">
                     <p style="max-width: none;">
-                        <strong>How engagement is categorized:</strong> Each record is assigned to a category equal to its raw <strong>Care Unit</strong> value, exactly as it appears in the uploaded Navigate files. There is no location-based logic, no combining of Care Units, and no renaming, with two documented assignments: CARES case records are assigned Care Unit "Student Affairs" (Location "LaGuardia Cares"), and records with Care Unit "Physical Therapist Assistant Program" are assigned to "Academic Departments" (Location preserved). A student counts toward a Care Unit if they have at least one appointment, check-in, event, or CARES case in that Care Unit. <strong>"Any Engagement"</strong> counts a student who has at least one record in any Care Unit.
+                        <strong>How engagement is categorized:</strong> Each record is assigned to a category equal to its raw <strong>Care Unit</strong> value, exactly as it appears in the uploaded Navigate files. There is no location-based logic, no combining of Care Units, and no renaming, with three documented assignments: CARES case records are assigned Care Unit "Student Affairs" (Location "LaGuardia Cares"), records with Care Unit "Physical Therapist Assistant Program" are assigned to "Academic Departments" (Location preserved), and records with Care Unit "Vice President of Student Affairs" are assigned to "Student Affairs" (Location preserved). Records with Care Unit "Completion Cohort" are left out entirely. A student counts toward a Care Unit if they have at least one appointment, check-in, event, or CARES case in that Care Unit. <strong>"Any Engagement"</strong> counts a student who has at least one record in any Care Unit.
                     </p>
                 </div>
 
@@ -2505,6 +2543,7 @@ tbody tr:hover td{background:var(--wash)}
                     updateProgress(30 + progress * 20, `Processing appointment data: ${Math.round(progress * 100)}%`);
                 });
                 appointmentData.forEach(function(row) { row['Source'] = 'Appointment'; row['Care Unit'] = normalizeCareUnit(row['Care Unit']); });
+                appointmentData = removeExcludedCareUnits(appointmentData, 'appointment'); // v6.17
                 console.log(`Loaded ${appointmentData.length} appointment records`);
 
                 // ── Dedup appointments ──────────────────────────────────────────
@@ -2546,6 +2585,7 @@ tbody tr:hover td{background:var(--wash)}
                             'Source': 'Check-in'
                         };
                     });
+                    checkinData = removeExcludedCareUnits(checkinData, 'check-in'); // v6.17
 
                     // ── Dedup check-ins ─────────────────────────────────────────
                     var ciDedup = detectAndRemoveDuplicates(
@@ -2588,6 +2628,7 @@ tbody tr:hover td{background:var(--wash)}
                     });
                     hasEventsData = true;
                     eventData.forEach(function(row) { row['Care Unit'] = normalizeCareUnit(row['Care Unit']); });
+                    eventData = removeExcludedCareUnits(eventData, 'event'); // v6.17
                     console.log(`Loaded ${eventData.length} event records`);
                 } else {
                     eventData = [];
@@ -3075,7 +3116,7 @@ tbody tr:hover td{background:var(--wash)}
         // Parse a Navigate date string (MM/DD/YYYY or YYYY-MM-DD) to a comparable Date
         function parseDateForFilter(dateStr) {
             if (!dateStr) return null;
-            var s = dateStr.toString().trim().split(' ')[0]; // strip time portion
+            var s = dateStr.toString().trim().split(' ')[0].replace(/,$/, ''); // strip time portion; v6.17: event dates read "MM/DD/YYYY, h:mm AM ET"
             // MM/DD/YYYY
             var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
             if (m) return new Date(parseInt(m[3]), parseInt(m[1])-1, parseInt(m[2]));
@@ -3742,7 +3783,7 @@ tbody tr:hover td{background:var(--wash)}
                     let month, year;
                     if (dateStr.indexOf('/') !== -1) {
                         const dateParts = dateStr.split('/');
-                        if (dateParts.length >= 3) { month = dateParts[0].padStart(2, '0'); year = dateParts[2].split(' ')[0]; if (year.length === 2) year = '20' + year; }
+                        if (dateParts.length >= 3) { month = dateParts[0].padStart(2, '0'); year = dateParts[2].split(' ')[0].replace(/,$/, ''); if (year.length === 2) year = '20' + year; }
                     } else if (dateStr.indexOf('-') !== -1) {
                         const dateParts = dateStr.split('-');
                         if (dateParts.length >= 3) { year = dateParts[0]; month = dateParts[1].padStart(2, '0'); }
@@ -4127,7 +4168,20 @@ tbody tr:hover td{background:var(--wash)}
         // hardcoded to Student Affairs on load.
         function normalizeCareUnit(careUnit) {
             var cu = (careUnit || '').trim();
+            if (cu === 'Vice President of Student Affairs') return 'Student Affairs'; // v6.17
             return cu === 'Physical Therapist Assistant Program' ? 'Academic Departments' : cu;
+        }
+
+        // v6.17: Care Units left out entirely (Josh, Dec 26, 2026). Their records are
+        // removed on load, before duplicate detection, and are counted nowhere.
+        const EXCLUDED_CARE_UNITS = ['Completion Cohort'];
+        function isExcludedCareUnit(careUnit) {
+            return EXCLUDED_CARE_UNITS.indexOf((careUnit || '').trim()) !== -1;
+        }
+        function removeExcludedCareUnits(rows, label) {
+            var kept = rows.filter(function(row) { return !isExcludedCareUnit(row['Care Unit']); });
+            if (kept.length !== rows.length) console.log('Removed ' + (rows.length - kept.length) + ' ' + label + ' records in excluded Care Units (' + EXCLUDED_CARE_UNITS.join(', ') + ')');
+            return kept;
         }
 
         function getCareUnitCategory(careUnit) {
@@ -4748,7 +4802,7 @@ tbody tr:hover td{background:var(--wash)}
                 if (serviceStrings.size > 0) content += '<p>Reduction: <strong>' + Math.round((1 - individualServices.length / serviceStrings.size) * 100) + '%</strong></p>';
                 content += '</div>';
 
-                content += '<div class="diagnostic-section diagnostic-box"><h3>Categorization basis</h3><p style="font-size: 13px; line-height: 1.7;">As of v6.2, records are categorized strictly by their raw <strong>Care Unit</strong> value — no location logic, combining, or renaming — with two documented assignments: CARES cases → Student Affairs, and Physical Therapist Assistant Program → Academic Departments. The canonical Care Units are: ' + CANONICAL_CARE_UNITS.join(', ') + '. Any record whose Care Unit is not on this list is grouped as <strong>Other</strong> and flagged above for review.</p></div></div>';
+                content += '<div class="diagnostic-section diagnostic-box"><h3>Categorization basis</h3><p style="font-size: 13px; line-height: 1.7;">As of v6.2, records are categorized strictly by their raw <strong>Care Unit</strong> value — no location logic, combining, or renaming — with three documented assignments: CARES cases → Student Affairs, Physical Therapist Assistant Program → Academic Departments, and Vice President of Student Affairs → Student Affairs. Completion Cohort records are removed on load. The canonical Care Units are: ' + CANONICAL_CARE_UNITS.join(', ') + '. Any record whose Care Unit is not on this list is grouped as <strong>Other</strong> and flagged above for review.</p></div></div>';
 
                 document.getElementById('diagnosticContent').innerHTML = content;
                 document.getElementById('diagnosticModal').style.display = 'block';
