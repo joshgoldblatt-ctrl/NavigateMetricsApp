@@ -1,12 +1,26 @@
 <!--
 ================================================================================
   App:          Navigate Student Engagement Metrics App
-  Version:      6.18
-  Released:     December 26, 2026
+  Version:      6.19
+  Released:     December 28, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v6.19  2026-12-28
+    - Old admit type labels are converted on export, in admitTypeOf():
+      "New" becomes "Freshmen", and "Transfer" and "Freshmen Transfer"
+      become "New Transfer" (matched after trimming, any letter case).
+      Both Tableau exports (Engagement Records and Student Roster, column
+      "Student Type") use that helper. Why: Josh wants only Freshmen /
+      New Transfer / Continuing / Readmit in the Tableau files (Dec 28,
+      2026). Until now the value was passed through as written, so
+      re-exporting FA24, SP25 or FA25 from a caseload file that still says
+      New / Transfer would have brought the old labels back after they
+      were corrected by hand in the Tableau files that day.
+    - No other change. Any other value, including blank and "Not Found",
+      is written as before; a file that already uses the four labels
+      exports as in 6.18.
   v6.18  2026-12-26
     - Records with Location "Campus Life" are now written as Location
       "Student Life" on load (appointments, check-ins, events; Care Unit
@@ -475,7 +489,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigate Student Engagement Metrics App - Version 6.18</title>
+    <title>Navigate Student Engagement Metrics App - Version 6.19</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -793,13 +807,21 @@ tbody tr:hover td{background:var(--wash)}
                     <p class="subtitle">Processes Navigate exports to calculate student engagement</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>6.18</span>
-                    <b>Released:</b><span>December 26, 2026</span>
+                    <b>Version:</b><span>6.19</span>
+                    <b>Released:</b><span>December 28, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
             <button type="button" class="update-history-toggle" onclick="toggleUpdateHistory()"><span class="arrow">+</span> Update history</button>
             <div class="update-history-panel" id="updateHistoryPanel">
+
+                <div class="version-entry">
+                    <div class="version-header">Version 6.19</div>
+                    <div class="version-date">December 28, 2026</div>
+                    <ul class="version-changes">
+                        <li>Old admit type labels are converted in the Tableau exports: "New" becomes "Freshmen", and "Transfer" and "Freshmen Transfer" become "New Transfer". Files that already use Freshmen / New Transfer / Continuing / Readmit export as before</li>
+                    </ul>
+                </div>
 
                 <div class="version-entry">
                     <div class="version-header">Version 6.18</div>
@@ -4175,10 +4197,20 @@ tbody tr:hover td{background:var(--wash)}
         // v6.8: Caseload File Generator v3.9.19+ names the admit column "Admit Type"
         // (Freshmen / New Transfer / Continuing / Readmit). Older roster files use
         // "Student Type". Export column name stays "Student Type" for Tableau
-        // union stability; the value is passed through verbatim.
+        // union stability.
+        // v6.19: old labels are converted so every semester's export uses the
+        // same four names (Josh, Dec 28, 2026). Any other value is passed
+        // through as written.
+        const LEGACY_ADMIT_TYPES = {
+            'new': 'Freshmen',
+            'transfer': 'New Transfer',
+            'freshmen transfer': 'New Transfer'
+        };
         function admitTypeOf(row) {
             if (!row) return '';
-            return row['Admit Type'] || row['Admission Type'] || row['Student Type'] || '';
+            const value = row['Admit Type'] || row['Admission Type'] || row['Student Type'] || '';
+            const key = String(value).trim().toLowerCase();
+            return Object.prototype.hasOwnProperty.call(LEGACY_ADMIT_TYPES, key) ? LEGACY_ADMIT_TYPES[key] : value;
         }
 
         // v6.7: Care Unit assignment — Physical Therapist Assistant Program records
